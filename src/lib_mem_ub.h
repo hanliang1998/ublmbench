@@ -25,7 +25,10 @@
 #include "lib_mem.h"
 
 /* Memory sizes for bandwidth/latency tests */
+#define BYTE_2MB (2UL * 1024 * 1024)
 #define BYTE_4MB (4UL * 1024 * 1024)
+#define BYTE_512MB (512UL * 1024 * 1024)
+#define PAGE_SIZE_64KB (64UL * 1024)
 
 typedef enum {
     MEM_SIZE_16B = 16U,
@@ -113,8 +116,19 @@ int ub_set_ownership(const char *name, void *start, size_t num_bytes, int prot);
 void ub_lat_mem_wr_initialize(iter_t iterations, void* cookie);
 void ub_mem_wr_cleanup(iter_t iterations, void* cookie);
 
+__attribute__((always_inline)) static inline size_t get_huge_page_size(void) {
+	return (getpagesize() == (int)PAGE_SIZE_64KB) ? BYTE_512MB : BYTE_2MB;
+}
+
 __attribute__((always_inline)) static inline size_t get_malloc_bytes(size_t num_bytes) {
-	return ((num_bytes + BYTE_4MB - 1) & ~(size_t)(BYTE_4MB - 1));
+	size_t grain = BYTE_4MB;
+	if (open_flag & UBSM_FLAG_MMAP_HUGETLB_PMD) {
+		size_t huge = get_huge_page_size();
+		if (huge > grain) {
+			grain = huge;
+		}
+	}
+	return ((num_bytes + grain - 1) & ~(size_t)(grain - 1));
 }
 
 __attribute__((always_inline)) static inline uint64_t RD16B(uint64_t sum, volatile void *remote) {
