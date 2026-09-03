@@ -60,8 +60,8 @@ main(int ac, char **av)
 	              " [-k <target_socket>] [-u <target_numa>]"
 	              " [-p <target_port>] [-t] [-g <grain_size>] [-J]"
 	              " len [stride...]\n"
-	              "Example (borrow):  lat_mem_rd_ub -P 1 -N 3 -W 3 -m 32 -T 2 -k 0 -u 0 -p 1 -t 1G\n"
-	              "Example (shared):  lat_mem_rd_ub -P 1 -N 3 -W 3 -s -m 8 -T 1 -g 64 -t 1G\n";
+	              "Example (borrow):  lat_mem_rd_ub -P 1 -N 3 -W 3 -m 32 -T 2 -k 0 -u 0 -p 1 -g 8 -t -J 1G\n"
+	              "Example (shared):  lat_mem_rd_ub -P 1 -N 3 -W 3 -s -m 8 -T 1 -g 64 -t -J 1G\n";
 
 	while (( c = getopt(ac, av, "svtJP:W:N:T:m:g:k:u:p:H:")) != EOF) {
 		switch(c) {
