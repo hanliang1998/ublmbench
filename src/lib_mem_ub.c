@@ -50,7 +50,7 @@ int ub_init_mem(void)
 		printf("calling ubsmem_init_attributes()\n");
 	#endif
 	int ret = ubsmem_init_attributes(&ubsm_shmem_opts); // empty func
-	if (ret != SUCCESS) {
+	if (ret != UBSM_OK) {
 		printf("Error ubsmem_init_attributes: %d\n", ret);
 		exit(1);
 	}
@@ -59,7 +59,7 @@ int ub_init_mem(void)
 		printf("calling ubsmem_initialize()\n");
 	#endif
 	ret = ubsmem_initialize(&ubsm_shmem_opts);
-	if (ret != SUCCESS) {
+	if (ret != UBSM_OK) {
 		printf("Error ubsmem_initialize: %d\n", ret);
 		exit(1);
 	}
@@ -70,7 +70,7 @@ int ub_init_mem(void)
 void* ub_allocate_mem(const char *name, size_t num_bytes)
 {
 	size_t malloc_bytes = get_malloc_bytes(num_bytes);
-	int ret = 0;
+	int ret = SUCCESS;
 
 	if (!shared_flag) {
 		void *addr = NULL;
@@ -85,7 +85,7 @@ void* ub_allocate_mem(const char *name, size_t num_bytes)
 			                          mem_distance,
 			                          open_flag,
 			                          &addr);
-			if (ret != SUCCESS) {
+			if (ret != UBSM_OK) {
 				printf("Error ubsmem_lease_malloc: %d\n", ret);
 				return NULL;
 			}
@@ -103,7 +103,7 @@ void* ub_allocate_mem(const char *name, size_t num_bytes)
 			                                        malloc_bytes,
 			                                        open_flag,
 			                                        &addr);
-			if (ret != SUCCESS) {
+			if (ret != UBSM_OK) {
 				printf("Error ubsmem_lease_malloc_with_location: %d\n", ret);
 				return NULL;
 			}
@@ -133,7 +133,7 @@ void* ub_allocate_mem(const char *name, size_t num_bytes)
 		#ifdef DEBUG
 			printf("called ubsmem_shmem_allocate(), name = %s, ret = %d\n", name, ret);
 		#endif
-		if (ret != SUCCESS && ret != UBSM_ERR_UBSE) {
+		if (ret != UBSM_OK && ret != UBSM_ERR_UBSE) {
 			if (ret == UBSM_ERR_ALREADY_EXIST) {
 				printf("Shared mem %s already exists.\n", name);
 			} else if (ret == UBSM_ERR_NOT_FOUND) {
@@ -160,7 +160,7 @@ void* ub_allocate_mem(const char *name, size_t num_bytes)
 		#ifdef DEBUG
 			printf("called ubsmem_shmem_allocate_with_provider(), name = %s, ret = %d\n", name, ret);
 		#endif
-		if (ret != SUCCESS && ret != UBSM_ERR_UBSE) {
+		if (ret != UBSM_OK && ret != UBSM_ERR_UBSE) {
 			if (ret == UBSM_ERR_ALREADY_EXIST) {
 				printf("Shared mem %s already exists.\n", name);
 			}
@@ -187,7 +187,7 @@ void* ub_map_shm(const char *name, size_t num_bytes)
 	#ifdef DEBUG
 		printf("calling ubsmem_shmem_map(), name = %s\n", name);
 	#endif
-	int ret = ubsmem_shmem_map(0,
+	int ret = ubsmem_shmem_map(NULL,
 	                           malloc_bytes,
 	                           PROT_READ | PROT_WRITE,
 	                           MAP_SHARED,
@@ -197,7 +197,7 @@ void* ub_map_shm(const char *name, size_t num_bytes)
 	#ifdef DEBUG
 		printf("called ubsmem_shmem_map(), name = %s, local_ptr = %p, ret = %d\n", name, local_ptr, ret);
 	#endif
-	if (ret != 0) {
+	if (ret != UBSM_OK) {
 		printf("Error mapping shared memory: %d\n", ret);
 		return NULL;
 	}
@@ -211,7 +211,7 @@ int ub_unmap_shm(void* start, size_t num_bytes)
 	#ifdef DEBUG
 		printf("calling ubsmem_shmem_unmap(), local_ptr = %p\n", start);
 	#endif
-	if (ubsmem_shmem_unmap(start, malloc_bytes) != SUCCESS) {
+	if (ubsmem_shmem_unmap(start, malloc_bytes) != UBSM_OK) {
 		#ifdef DEBUG
 			printf("error ubsmem_shmem_unmap\n");
 		#endif
@@ -228,7 +228,7 @@ int ub_deallocate_shm(const char *name)
 	#ifdef DEBUG
 		printf("calling ubsmem_shmem_deallocate(), name = %s\n", name);
 	#endif
-	if (ubsmem_shmem_deallocate(name) != SUCCESS) {
+	if (ubsmem_shmem_deallocate(name) != UBSM_OK) {
 		#ifdef DEBUG
 			printf("error ubsmem_shmem_deallocate\n");
 		#endif
@@ -242,14 +242,14 @@ int ub_deallocate_shm(const char *name)
 
 int ub_free_mem(const char *name, size_t num_bytes, void* start)
 {
-	int ret = 0;
+	int ret = SUCCESS;
 
 	// lease memory
 	if (shared_flag == false) {
 		#ifdef DEBUG
 			printf("calling ubsmem_lease_free(), local_ptr = %p, pid = %d\n", start, getpid());
 		#endif
-		if (ubsmem_lease_free(start) != SUCCESS) {
+		if (ubsmem_lease_free(start) != UBSM_OK) {
 			#ifdef DEBUG
 				printf("error ubsmem_lease_free\n");
 			#endif
@@ -260,21 +260,26 @@ int ub_free_mem(const char *name, size_t num_bytes, void* start)
 	}
 	// shared memory
 
-	ret = ub_unmap_shm(start, num_bytes);
-
-	ret = ub_deallocate_shm(name);
+	if (ub_unmap_shm(start, num_bytes) != SUCCESS) {
+		printf("Error unmapping shared memory: %p\n", start);
+		ret = ERROR;
+	}
+	if (ub_deallocate_shm(name) != SUCCESS) {
+		printf("Error deallocating shared memory: %s\n", name);
+		ret = ERROR;
+	}
 
 	return ret;
 }
 
 int ub_finalize_mem(void)
 {
-	int ret = 0;
+	int ret = SUCCESS;
 
 	#ifdef DEBUG
 		printf("calling ubsmem_finalize()\n");
 	#endif
-	if (ubsmem_finalize() != SUCCESS) {
+	if (ubsmem_finalize() != UBSM_OK) {
 		#ifdef DEBUG
 			printf("error ubsmem_finalize\n");
 		#endif
@@ -296,7 +301,7 @@ int ub_set_ownership(const char *name, void *start, size_t num_bytes, int prot)
 		       name, start, aligned_bytes, prot);
 	#endif
 	int ret = ubsmem_shmem_set_ownership(name, start, aligned_bytes, prot);
-	if (ret != SUCCESS) {
+	if (ret != UBSM_OK) {
 		printf("Error ubsmem_shmem_set_ownership: %d\n", ret);
 		return ERROR;
 	}
@@ -308,13 +313,11 @@ int ub_set_ownership(const char *name, void *start, size_t num_bytes, int prot)
 
 int ub_set_log(bool verbose)
 {
-	int ret = 0;
 	int log_level = 3;
 	if (verbose) {
 		log_level = 0;
 	}
-	ret = ubsmem_set_logger_level(log_level);
-	return ret;
+	return (ubsmem_set_logger_level(log_level) == UBSM_OK) ? SUCCESS : ERROR;
 }
 
 void ub_mem_cleanup(iter_t iterations, void* cookie)
