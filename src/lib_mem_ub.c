@@ -117,7 +117,7 @@ void* ub_allocate_mem(const char *name, size_t num_bytes)
 
 	/* shared memory: allocate + map */
 	if (!is_cc_shm) {
-		is_cc_shm = (open_flag == UBSM_FLAG_CACHE);
+		is_cc_shm = ((open_flag & (UBSM_FLAG_NONCACHE | UBSM_FLAG_ONLY_IMPORT_NONCACHE)) == 0);
 	}
 	if (target_node != TARGET_UNSET_SIZE) {
 		char region_name[12]; // "affinity_" + ID + '\0' = 9+2+1=11

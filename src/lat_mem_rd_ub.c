@@ -54,14 +54,14 @@ main(int ac, char **av)
 	size_t	range;
 	size_t	stride;
 	char *usage = "[-P <parallelism>] [-W <warmup>] [-N <repetitions>]"
-	              " [-m <in {0, 2, 6, 8, 12, 32, 40, 44, 64}>]"
+	              " [-m <in {0, 2, 6, 8, 12, 32, 34, 38, 40, 44, 64}>]"
 	              " [-s] [-T <target_node or target_slot>]"
 	              " [-H <target_hostname>]"
 	              " [-k <target_socket>] [-u <target_numa>]"
 	              " [-p <target_port>] [-t] [-g <grain_size>] [-J]"
 	              " len [stride...]\n"
-	              "Example (borrow):  lat_mem_rd_ub -P 1 -N 3 -W 3 -m 32 -T 2 -k 0 -u 0 -p 1 -g 8 -t -J 1G\n"
-	              "Example (shared):  lat_mem_rd_ub -P 1 -N 3 -W 3 -s -m 8 -T 1 -g 64 -t -J 1G\n";
+	              "Example (borrow):  lat_mem_rd_ub -P 1 -N 3 -W 3 -m 32 -T 2 -k 0 -u 0 -p 1 -g 8 -t -J 1G 64\n"
+	              "Example (shared):  lat_mem_rd_ub -P 1 -N 3 -W 3 -s -m 8 -H node1 -g 64 -t -J 1G 64\n";
 
 	while (( c = getopt(ac, av, "svtJP:W:N:T:m:g:k:u:p:H:")) != EOF) {
 		switch(c) {
@@ -84,21 +84,21 @@ main(int ac, char **av)
 		case 'T':
 			target_node = atoi(optarg);
 			target_slot = atoi(optarg);
-			if (target_node < 0 || target_node > MAX_HOST_NUM) lmbench_usage(ac, av, usage);
+			if (target_node >= MAX_HOST_NUM) lmbench_usage(ac, av, usage);
 			break;
 		case 'H':
 			target_hostname = optarg;
 			break;
 		case 'k':
 			target_socket = atoi(optarg);
-			if (target_socket < 0 || target_socket > 1) lmbench_usage(ac, av, usage);
+			if (target_socket >= MAX_SOCKET_NUM) lmbench_usage(ac, av, usage);
 			break;
 		case 'u':
 			target_numa = atoi(optarg);
 			break;
 		case 'p':
 			target_port = atoi(optarg);
-			if (target_port < 0 || target_port > MAX_PORT) lmbench_usage(ac, av, usage);
+			if (target_port >= MAX_PORT) lmbench_usage(ac, av, usage);
 			break;
         case 'm':
             open_flag = atoi(optarg);
@@ -147,13 +147,16 @@ main(int ac, char **av)
 				printf("Error: -T cannot be used with -H/-k/-u/-p\n");
 				lmbench_usage(ac, av, usage);
 			}
-		} else if (target_hostname != NULL) {
-			if (target_socket == TARGET_UNSET_UINT32 || target_numa == TARGET_UNSET_UINT32 || target_port == TARGET_UNSET_UINT32) {
-				printf("Error: when using -H, must specify -k, -u, -p\n");
-				lmbench_usage(ac, av, usage);
+		} else if (target_hostname == NULL) {
+			if (target_socket != TARGET_UNSET_UINT32 || target_numa != TARGET_UNSET_UINT32 || target_port != TARGET_UNSET_UINT32) {
+				printf("Error: -k/-u/-p must be used with -H\n");
+			} else {
+				printf("Error: shared memory requires -T or -H\n");
 			}
-		} else {
-			printf("Error: shared memory requires either -T or -H with -k/-u/-p\n");
+			lmbench_usage(ac, av, usage);
+		} else if (target_port != TARGET_UNSET_UINT32 &&
+		           target_socket == TARGET_UNSET_UINT32 && target_numa == TARGET_UNSET_UINT32) {
+			printf("Error: -p must be used with -k or -u\n");
 			lmbench_usage(ac, av, usage);
 		}
 	} else {
@@ -527,7 +530,7 @@ loads(size_t len, size_t range, size_t stride,
 	 * Now walk them and time it.
 	 */
 	benchmp_f benchmark = NULL;
-	const bool cc_mode = (shared_flag == false || open_flag == UBSM_FLAG_CACHE);
+	const bool cc_mode = (shared_flag == false || (open_flag & (UBSM_FLAG_NONCACHE | UBSM_FLAG_ONLY_IMPORT_NONCACHE)) == 0);
 	switch (grain_size) {
 		case GRAIN_SIZE_8B:
 			benchmark = benchmark_loads_8B;
