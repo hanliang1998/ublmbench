@@ -50,14 +50,19 @@ typedef enum {
 } grain_size_t;
 
 static const uint64_t valid_flag_share[] = {
-    UBSM_FLAG_CACHE,                                              // 0
-    UBSM_FLAG_NONCACHE,                                           // 2
-    UBSM_FLAG_NONCACHE | UBSM_FLAG_WR_DELAY_COMP,                 // 6
-    UBSM_FLAG_ONLY_IMPORT_NONCACHE,                               // 8
-    UBSM_FLAG_ONLY_IMPORT_NONCACHE | UBSM_FLAG_WR_DELAY_COMP,     // 12
-    UBSM_FLAG_MMAP_HUGETLB_PMD,                                   // 32
-    UBSM_FLAG_ONLY_IMPORT_NONCACHE | UBSM_FLAG_MMAP_HUGETLB_PMD,  // 40
-    UBSM_FLAG_ONLY_IMPORT_NONCACHE | UBSM_FLAG_MMAP_HUGETLB_PMD | UBSM_FLAG_WR_DELAY_COMP, // 44
+    /* CC: exporter and importers both cacheable, WR_DELAY_COMP not allowed */
+    UBSM_FLAG_CACHE,                                                                       // 0
+    UBSM_FLAG_MMAP_HUGETLB_PMD,                                                            // 32
+    /* NC: exporter and importers both non-cacheable */
+    UBSM_FLAG_NONCACHE,                                                                    // 2
+    UBSM_FLAG_NONCACHE | UBSM_FLAG_WR_DELAY_COMP,                                          // 6
+    UBSM_FLAG_NONCACHE | UBSM_FLAG_MMAP_HUGETLB_PMD,                                       // 34
+    UBSM_FLAG_NONCACHE | UBSM_FLAG_WR_DELAY_COMP | UBSM_FLAG_MMAP_HUGETLB_PMD,             // 38
+    /* Import NC: exporter cacheable, importers non-cacheable */
+    UBSM_FLAG_ONLY_IMPORT_NONCACHE,                                                        // 8
+    UBSM_FLAG_ONLY_IMPORT_NONCACHE | UBSM_FLAG_WR_DELAY_COMP,                              // 12
+    UBSM_FLAG_ONLY_IMPORT_NONCACHE | UBSM_FLAG_MMAP_HUGETLB_PMD,                           // 40
+    UBSM_FLAG_ONLY_IMPORT_NONCACHE | UBSM_FLAG_WR_DELAY_COMP | UBSM_FLAG_MMAP_HUGETLB_PMD, // 44
 };
 
 static const uint64_t valid_flag_lease[] = {
@@ -66,6 +71,7 @@ static const uint64_t valid_flag_lease[] = {
     UBSM_FLAG_MALLOC_WITH_NUMA,                     // 64
 };
 
+#define MAX_SOCKET_NUM 2
 #define MAX_PORT 8
 
 #define SHM_SUFFIX_PID_LEN 6

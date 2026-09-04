@@ -203,17 +203,17 @@ int main(int ac, char **av)
     bool server = true;
 	bool verbose = false;
     int buffer_suffix = 0;
-	char *usage = "client: -c [-N <repetitions>] [-m <2 or 6 or 8 or 12 or 40 or 44>]"
+	char *usage = "client: -c [-N <repetitions>] [-m <2 or 6 or 8 or 12 or 34 or 38 or 40 or 44>]"
 	              " -s [-T <target_node>] [-H <target_hostname>]"
 	              " [-k <target_socket>] [-u <target_numa>]"
 	              " [-p <target_port>] [-n <buf_name_suffix>] <size>\n"
-	              "OR server: [-N <repetitions>] [-m <2 or 6 or 8 or 12 or 40 or 44>]"
+	              "OR server: [-N <repetitions>] [-m <2 or 6 or 8 or 12 or 34 or 38 or 40 or 44>]"
 	              " -s [-T <target_node>] [-H <target_hostname>]"
 	              " [-k <target_socket>] [-u <target_numa>]"
 	              " [-p <target_port>] [-n <buf_name_suffix>] <size>\n"
 	              "<size> must be a multiple of 512B or one of {64B 128B 256B}.\n"
-	              "Example (server):  lat_mem_wr_ub_shm_64B -N 10 -s -m 8 -T 0 16k\n"
-	              "Example (client):  lat_mem_wr_ub_shm_64B -c -N 10 -s -m 8 -T 0 16k\n";
+	              "Example (server):  lat_mem_wr_ub_shm_64B -N 10 -s -m 8 -H node1 16k\n"
+	              "Example (client):  lat_mem_wr_ub_shm_64B -c -N 10 -s -m 8 -H node1 16k\n";
 
 	while (( c = getopt(ac, av, "csvT:m:N:n:H:k:u:p:")) != EOF) {
 		switch(c) {
@@ -225,21 +225,21 @@ int main(int ac, char **av)
 			break;
         case 'T':
 			target_node = atoi(optarg);
-			if (target_node < 0 || target_node > MAX_HOST_NUM) lmbench_usage(ac, av, usage);
+			if (target_node >= MAX_HOST_NUM) lmbench_usage(ac, av, usage);
 			break;
 		case 'H':
 			target_hostname = optarg;
 			break;
 		case 'k':
 			target_socket = atoi(optarg);
-			if (target_socket < 0 || target_socket > 1) lmbench_usage(ac, av, usage);
+			if (target_socket >= MAX_SOCKET_NUM) lmbench_usage(ac, av, usage);
 			break;
 		case 'u':
 			target_numa = atoi(optarg);
 			break;
 		case 'p':
 			target_port = atoi(optarg);
-			if (target_port < 0 || target_port > MAX_PORT) lmbench_usage(ac, av, usage);
+			if (target_port >= MAX_PORT) lmbench_usage(ac, av, usage);
 			break;
 		case 'c': /* Client */
 			server = false;
@@ -287,7 +287,7 @@ int main(int ac, char **av)
 				break;
 			}
 		}
-		if (!is_valid || open_flag == UBSM_FLAG_CACHE) {
+		if (!is_valid || (open_flag & (UBSM_FLAG_NONCACHE | UBSM_FLAG_ONLY_IMPORT_NONCACHE)) == 0) {
 			lmbench_usage(ac, av, usage);
 		}
 		if (target_node != TARGET_UNSET_SIZE) {
@@ -295,13 +295,16 @@ int main(int ac, char **av)
 				printf("Error: -T cannot be used with -H/-k/-u/-p\n");
 				lmbench_usage(ac, av, usage);
 			}
-		} else if (target_hostname != NULL) {
-			if (target_socket == TARGET_UNSET_UINT32 || target_numa == TARGET_UNSET_UINT32 || target_port == TARGET_UNSET_UINT32) {
-				printf("Error: when using -H, must specify -k, -u, -p\n");
-				lmbench_usage(ac, av, usage);
+		} else if (target_hostname == NULL) {
+			if (target_socket != TARGET_UNSET_UINT32 || target_numa != TARGET_UNSET_UINT32 || target_port != TARGET_UNSET_UINT32) {
+				printf("Error: -k/-u/-p must be used with -H\n");
+			} else {
+				printf("Error: shared memory requires -T or -H\n");
 			}
-		} else {
-			printf("Error: shared memory requires either -T or -H with -k/-u/-p\n");
+			lmbench_usage(ac, av, usage);
+		} else if (target_port != TARGET_UNSET_UINT32 &&
+		           target_socket == TARGET_UNSET_UINT32 && target_numa == TARGET_UNSET_UINT32) {
+			printf("Error: -p must be used with -k or -u\n");
 			lmbench_usage(ac, av, usage);
 		}
 	} else {
