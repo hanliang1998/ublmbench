@@ -299,10 +299,26 @@ cleanup_exit:
 	 *   We wait twice the timing interval plus two seconds
 	 *   for children to die.  If they haven't died by 
 	 *   that time, then we start killing them.
+	 *
+	 * The wait-for-children timeout can be overridden with the
+	 * LMBENCH_TIMEOUT environment variable (seconds).  This is useful
+	 * when cleanup legitimately takes longer than the computed
+	 * default, or when a shorter timeout is wanted to fail faster.
+	 * Invalid or non-positive values fall back to the default
+	 * computed below.
 	 */
-	benchmp_sigalrm_timeout = (int)((2 * enough)/1000000) + 2;
-	if (benchmp_sigalrm_timeout < 20)
-		benchmp_sigalrm_timeout = 20;
+	{
+		const char	*env_timeout = getenv("LMBENCH_TIMEOUT");
+		long		override = env_timeout ? strtol(env_timeout, NULL, 10) : 0;
+
+		if (override > 0) {
+			benchmp_sigalrm_timeout = (int)override;
+		} else {
+			benchmp_sigalrm_timeout = (int)((2 * enough)/1000000) + 2;
+			if (benchmp_sigalrm_timeout < 20)
+				benchmp_sigalrm_timeout = 20;
+		}
+	}
 	signal(SIGCHLD, SIG_DFL);
 	while (i-- > 0) {
 		/* wait timeout seconds for child to die, then kill it */
