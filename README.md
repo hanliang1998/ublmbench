@@ -81,7 +81,7 @@ make ubs
 编译 `ubs` 目标时，Makefile 会自动链接以下 UBS 依赖：
 - 头文件搜索路径：`-I/usr/local/ubs_mem/include`
 - 库文件搜索路径：`-L/usr/local/ubs_mem/lib`
-- 链接库：`-lubsm_sdk -lhcom`
+- 链接库：`-lubsm_sdk`
 - 运行时库路径：`-Wl,-rpath=/usr/local/ubs_mem/lib`
 
 ## 常见编译问题

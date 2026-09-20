@@ -115,9 +115,9 @@ lmbench: $(UTILS)
 	-@env CFLAGS=-O MAKE="$(MAKE)" MAKEFLAGS="k$(MAKEFLAGS)" CC="$(CC)" OS="$(OS)" ../scripts/build opt
 
 ubs: $(UTILS)
-	@env CFLAGS="-O" CPPFLAGS="-I/usr/local/ubs_mem/include" LDLIBS="-lm -ltirpc -L/usr/local/ubs_mem/lib -lubsm_sdk -lhcom -Wl,-rpath=/usr/local/ubs_mem/lib" \
+	@env CFLAGS="-O" CPPFLAGS="-I/usr/local/ubs_mem/include" LDLIBS="-lm -ltirpc -L/usr/local/ubs_mem/lib -lubsm_sdk -Wl,-rpath=/usr/local/ubs_mem/lib" \
 	 MAKE="$(MAKE)" MAKEFLAGS="$(MAKEFLAGS)" CC="$(CC)" OS="$(OS)" ../scripts/build all
-	-@env CFLAGS="-O" CPPFLAGS="-I/usr/local/ubs_mem/include" LDLIBS="-lm -ltirpc -L/usr/local/ubs_mem/lib -lubsm_sdk -lhcom -Wl,-rpath=/usr/local/ubs_mem/lib" \
+	-@env CFLAGS="-O" CPPFLAGS="-I/usr/local/ubs_mem/include" LDLIBS="-lm -ltirpc -L/usr/local/ubs_mem/lib -lubsm_sdk -Wl,-rpath=/usr/local/ubs_mem/lib" \
 	  MAKE="$(MAKE)" MAKEFLAGS="k$(MAKEFLAGS)" CC="$(CC)" OS="$(OS)" ../scripts/build opt
 
 results: lmbench
