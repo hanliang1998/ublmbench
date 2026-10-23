@@ -66,7 +66,7 @@ SRCS =  bw_file_rd.c bw_mem.c bw_mem_ub.c bw_mem_ub_64B.c bw_mmap_rd.c bw_pipe.c
 	bw_unix.c 							\
 	cache.c clock.c disk.c enough.c flushdisk.c getopt.c hello.c	\
 	lat_connect.c lat_ctx.c	lat_fcntl.c lat_fifo.c lat_fs.c 	\
-	lat_mem_rd.c lat_mem_rd_ub.c lat_mem_wr_ub.c traverse_lat_rd_ub_64B.c lat_mem_wr_ub_shm.c lat_mem_wr_ub_shm_64B.c ub_mem_demo.c lat_mmap.c lat_ops.c lat_pagefault.c lat_pipe.c 	\
+	lat_mem_rd.c lat_mem_rd_ub.c lat_mem_wr_ub.c traverse_lat_rd_ub_64B.c lat_mem_wr_ub_shm.c lat_mem_wr_ub_shm_64B.c ub_mem_demo.c ub_shm_region_ctl.c lat_mmap.c lat_ops.c lat_pagefault.c lat_pipe.c 	\
 	lat_proc.c lat_rpc.c lat_select.c lat_sig.c lat_syscall.c	\
 	lat_tcp.c lat_udp.c lat_unix.c lat_unix_connect.c lat_sem.c	\
 	lat_usleep.c lat_pmake.c  					\
@@ -103,7 +103,7 @@ EXES =	$O/bw_file_rd $O/bw_mem $O/bw_mem_ub $O/bw_mem_ub_64B $O/bw_mmap_rd $O/bw
 	$O/msleep $O/loop_o $O/lat_fifo $O/lmhttp $O/lat_http		\
 	$O/lat_fcntl $O/disk $O/lat_unix_connect $O/flushdisk		\
 	$O/lat_ops $O/line $O/tlb $O/par_mem $O/par_ops 		\
-	$O/stream
+	$O/stream $O/ub_shm_region_ctl
 OPT_EXES=$O/cache $O/lat_dram_page $O/lat_pmake $O/lat_rand 		\
 	$O/lat_usleep $O/lat_cmd
 LIBOBJS= $O/lib_tcp.o $O/lib_udp.o $O/lib_unix.o $O/lib_timing.o 	\
@@ -374,6 +374,10 @@ $O/lat_mem_wr_ub_shm_64B:  lat_mem_wr_ub_shm_64B.c timing.h stats.h bench.h $O/l
 $O/ub_mem_demo.s:ub_mem_demo.c timing.h stats.h bench.h
 $O/ub_mem_demo:  ub_mem_demo.c timing.h stats.h bench.h $O/lmbench.a
 	$(COMPILE) -o $O/ub_mem_demo ub_mem_demo.c $O/lmbench.a $(LDLIBS)
+
+$O/ub_shm_region_ctl.s:ub_shm_region_ctl.c timing.h stats.h bench.h lib_mem_ub.h
+$O/ub_shm_region_ctl: ub_shm_region_ctl.c timing.h stats.h bench.h lib_mem_ub.h $O/lmbench.a
+	$(COMPILE) -o $O/ub_shm_region_ctl ub_shm_region_ctl.c $O/lmbench.a $(LDLIBS)
 
 $O/lat_mem_rd2.s:lat_mem_rd2.c timing.h stats.h bench.h
 $O/lat_mem_rd2:  lat_mem_rd2.c timing.h stats.h bench.h $O/lmbench.a

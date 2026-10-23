@@ -93,13 +93,6 @@ make ubs
 
 # 四、使用方法
 
-## 前提准备
-
-- ***若测试共享内存且通过 `-T` 指定借出方，则需预先创建好名为 `affinity_{x}` 的共享域***，其中 `{x}` 即 UB_lmbench 工具的 `-T` 参数值
-  建议使用 ubs_mem_test 的 `shm_regions_create` 工具进行创建（已集成在包中），编写 `cluster.conf` 配置文件示例如下：
-  ![cluster.conf配置示例](doc/images/cluster_conf_example.png)
-  共享域 `affinity_{x}` 下 affinity 的值应为 `{x}`，然后执行命令：`shm_regions_create -c cluster.conf`。在运行 UB_lmbench 时，若 `-T x`，则会在第 x 个 hostname 的节点处创建共享内存。
-
 ## 测试套
 
 ### 1、带宽基准测试（bw_mem_ub）
@@ -110,7 +103,9 @@ make ubs
   ```
 - **示例**
   ```shell
-  # 共享内存
+  # 共享内存（通过 -H 指定内存提供方，无需预先创建共享域）
+  bw_mem_ub -P 2 -N 5 -W 3 -s -m 8 -H node1 128M rd
+  # 共享内存（通过 -T 指定内存提供方，需预先创建共享域，见「共享域管理工具」一节）
   bw_mem_ub -P 2 -N 5 -W 3 -s -m 8 -T 1 128M rd
   # 借用内存
   bw_mem_ub -P 2 -N 5 -W 3 -m 32 -T 2 -k 0 -u 0 -p 1 128M rd
@@ -124,7 +119,7 @@ make ubs
   ```
 - **示例**
   ```shell
-  bw_mem_ub_64B -P 1 -N 5 -W 3 -s -m 8 -T 0 128M rd
+  bw_mem_ub_64B -P 1 -N 5 -W 3 -s -m 8 -H node1 128M rd
   ```
 
 ### 3、读时延基准测试—指针追逐（lat_mem_rd_ub）
@@ -135,7 +130,7 @@ make ubs
   ```
 - **示例**
   ```shell
-  lat_mem_rd_ub -P 1 -N 5 -W 3 -s -m 8 -T 1 -g 8 -t 128M
+  lat_mem_rd_ub -P 1 -N 5 -W 3 -s -m 8 -H node1 -g 8 -t 128M
   ```
 
 ### 4、读时延基准测试—内存块遍历读时间，默认粒度64B（traverse_lat_rd_ub_64B）
@@ -146,7 +141,7 @@ make ubs
   ```
 - **示例**
   ```shell
-  traverse_lat_rd_ub_64B -P 1 -N 5 -W 3 -s -m 8 -T 0 128M rd
+  traverse_lat_rd_ub_64B -P 1 -N 5 -W 3 -s -m 8 -H node1 128M rd
   ```
 
 ### 5、写时延基准测试—共享内存pingpong遍历写时间，粒度64B（lat_mem_wr_ub_shm_64B）
@@ -158,11 +153,11 @@ make ubs
 - **示例**
   ```shell
   # 先在 server 端运行
-  lat_mem_wr_ub_shm_64B -N 5 -s -m 8 -T 0 16k
+  lat_mem_wr_ub_shm_64B -N 5 -s -m 8 -H node1 16k
   # 然后 client 端运行
-  lat_mem_wr_ub_shm_64B -c -N 5 -s -m 8 -T 0 16k
+  lat_mem_wr_ub_shm_64B -c -N 5 -s -m 8 -H node1 16k
   ```
-  > server 端和 client 端的 `-N`、`-T` 参数以及访存范围应保持一致
+  > server 端和 client 端的 `-N`、`-H` 参数以及访存范围应保持一致
 
 ## Demo
 
@@ -175,11 +170,24 @@ make ubs
 - **示例**
   ```shell
   # 先在 server 端运行
-  ub_mem_demo -s -m 0 -T 1 -d 123ABC 16k
+  ub_mem_demo -s -m 0 -H node1 -d 123ABC 16k
   # 然后 client 端运行
-  ub_mem_demo -c -s -m 2 -T 1 16k
+  ub_mem_demo -c -s -m 2 -H node1 16k
   ```
-  > server 端和 client 端的 `-T` 参数和访存范围应保持一致，server 若不指定 `-d` 则默认写入 `0x55AA`，client 无需 `-d` 参数
+  > server 端和 client 端的 `-H` 参数和访存范围应保持一致，server 若不指定 `-d` 则默认写入 `0x55AA`，client 无需 `-d` 参数
+
+## 工具
+
+### 7、共享域管理工具（ub_shm_region_ctl）
+
+共享内存测试推荐通过 `-H <hostname>` 指定内存提供方，此时**无需任何前提准备**。***仅当通过 `-T <x>` 指定共享内存提供方时，才需预先创建好名为 `affinity_{x}` 的共享域***（`{x}` 即 UB_lmbench 工具的 `-T` 参数值）。`-T` 模式依赖共享域定位提供方节点，而 `-H` 模式直接通过 hostname 定位，因此不依赖共享域。
+
+`ub_shm_region_ctl` 用于创建、查询和删除共享域，其配置文件 `cluster.conf`（位于仓库根目录）的编写示例如下：
+![cluster.conf配置示例](doc/images/cluster_conf_example.png)
+
+- **创建共享域**：编辑 `cluster.conf`，使共享域 `affinity_{x}` 下 affinity 的值为 `{x}`，然后执行 `ub_shm_region_ctl create -c cluster.conf`。之后运行 UB_lmbench 时，若 `-T x`，则会在第 x 个 hostname 的节点处创建共享内存。
+- **查询共享域**：`ub_shm_region_ctl show -n <region_name>`。注意：UBSM 不提供枚举所有已创建共享域的接口，请按名称逐一查询。
+- **删除共享域**：`ub_shm_region_ctl delete -c cluster.conf`。
 
 ## 参数说明
 
@@ -196,8 +204,8 @@ make ubs
 
 | 参数 | 说明 |
 |------|------|
-| `-T` | 指定提供内存的节点。共享内存时 `-T` 不可与 `-k`、`-u`、`-p` 一同指定；借用内存时 `-T` 为目标 slot 且可省略，若省略则由 UBSE 自动选择节点，若指定则必须与 `-k`、`-u`、`-p` 一同指定 |
-| `-H` | 测试共享内存时，指定提供内存的 hostname，`-k`、`-u`、`-p` 可选，未指定时由 UBSE 自动选择 |
+| `-H` | 测试共享内存时，指定提供内存的 hostname，`-k`、`-u`、`-p` 可选，未指定时由 UBSE 自动选择。**推荐优先使用此方式**，无需预先创建共享域 |
+| `-T` | 指定提供内存的节点。共享内存时 `-T` 不可与 `-k`、`-u`、`-p` 一同指定，且需预先创建名为 `affinity_{x}` 的共享域（见「共享域管理工具」一节）；借用内存时 `-T` 为目标 slot 且可省略，若省略则由 UBSE 自动选择节点，若指定则必须与 `-k`、`-u`、`-p` 一同指定 |
 | `-k` | 指定提供内存的 target socket，取值 0 或 1。借用内存时必须与 `-T` 一同指定；共享内存时可选，与 `-H` 搭配使用 |
 | `-u` | 指定提供内存的 target numa，必须处于目标 socket 下。借用内存时必须与 `-T` 一同指定；共享内存时可选，与 `-H` 搭配使用 |
 | `-p` | 指定提供内存的 target port，需参考拓扑进行指定。借用内存时必须与 `-T` 一同指定；共享内存时可选，与 `-H` 搭配使用，但必须同时指定 `-k`、`-u` 中的至少一个 |
@@ -208,8 +216,8 @@ make ubs
   - **模式一（自动选择）**：`-T`、`-k`、`-u`、`-p` 均不指定，由 UBSE 内部算法自动选择借出方
   - **模式二（手动指定）**：`-T`、`-k`、`-u`、`-p` 均指定，即手动选择借出方
 - 共享内存
-  - **模式一**：指定 `-T target_node`
-  - **模式二**：指定 `-H target_hostname`，`-k`、`-u`、`-p` 可按需指定（未指定时由 UBSE 自动选择；指定 `-p` 时须同时指定 `-k` 或 `-u`）
+  - **模式一（推荐）**：指定 `-H target_hostname`，`-k`、`-u`、`-p` 可按需指定（未指定时由 UBSE 自动选择；指定 `-p` 时须同时指定 `-k` 或 `-u`）
+  - **模式二**：指定 `-T target_node`（需预先创建名为 `affinity_{x}` 的共享域，见「共享域管理工具」一节）
 
 ### 指针追逐专用参数
 
@@ -424,7 +432,7 @@ sudo -u ubse ubsectl display memory -t borrow_detail
 sudo -u ubse ubsectl display memory -t borrow_detail | grep lmbench | awk '{print $1}' | xargs -I {} /home/bin/shm_mem_delete {}
 
 # 创建共享域（先修改好 cluster.conf）
-shm_region_create -c cluster.conf
+ub_shm_region_ctl create -c cluster.conf
 ```
 
 # 七、参考链接
