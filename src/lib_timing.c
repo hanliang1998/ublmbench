@@ -84,11 +84,8 @@ sigchld_wait_handler(int signo)
 
 static int	benchmp_sigterm_received;
 static int	benchmp_sigchld_received;
-static pid_t	benchmp_sigalrm_pid;
-static int	benchmp_sigalrm_timeout;
 void (*benchmp_sigterm_handler)(int);
 void (*benchmp_sigchld_handler)(int);
-void (*benchmp_sigalrm_handler)(int);
 
 void
 benchmp_sigterm(int signo)
@@ -104,19 +101,6 @@ benchmp_sigchld(int signo)
 #ifdef _DEBUG
 	fprintf(stderr, "benchmp_sigchld handler\n");
 #endif
-}
-
-void
-benchmp_sigalrm(int signo)
-{
-	signal(SIGALRM, SIG_IGN);
-	kill(benchmp_sigalrm_pid, SIGTERM);
-	/* 
-	 * Since we already waited a full timeout period for the child
-	 * to die, we only need to wait a little longer for subsequent
-	 * children to die.
-	 */
-	benchmp_sigalrm_timeout = 1;
 }
 
 void 
@@ -288,48 +272,17 @@ error_exit:
 	}
 
 cleanup_exit:
-	/* 
-	 * Clean up and kill all children
+	/*
+	 * Clean up: wait for all children to exit on their own.
 	 *
-	 * NOTE: the children themselves SHOULD exit, and
-	 *   Killing them could prevent them from
-	 *   cleanup up subprocesses, etc... So, we only
-	 *   want to kill child processes when it appears
-	 *   that they will not die of their own accord.
-	 *   We wait twice the timing interval plus two seconds
-	 *   for children to die.  If they haven't died by 
-	 *   that time, then we start killing them.
-	 *
-	 * The wait-for-children timeout can be overridden with the
-	 * LMBENCH_TIMEOUT environment variable (seconds).  This is useful
-	 * when cleanup legitimately takes longer than the computed
-	 * default, or when a shorter timeout is wanted to fail faster.
-	 * Invalid or non-positive values fall back to the default
-	 * computed below.
+	 * NOTE: the children themselves SHOULD exit, and killing them
+	 *   could prevent them from cleaning up, e.g. releasing remote
+	 *   memory, which can legitimately take a long time.  So we
+	 *   simply wait for them to die of their own accord.
 	 */
-	{
-		const char	*env_timeout = getenv("LMBENCH_TIMEOUT");
-		long		override = env_timeout ? strtol(env_timeout, NULL, 10) : 0;
-
-		if (override > 0) {
-			benchmp_sigalrm_timeout = (int)override;
-		} else {
-			benchmp_sigalrm_timeout = (int)((2 * enough)/1000000) + 2;
-			if (benchmp_sigalrm_timeout < 20)
-				benchmp_sigalrm_timeout = 20;
-		}
-	}
 	signal(SIGCHLD, SIG_DFL);
 	while (i-- > 0) {
-		/* wait timeout seconds for child to die, then kill it */
-		benchmp_sigalrm_pid = pids[i];
-		benchmp_sigalrm_handler = signal(SIGALRM, benchmp_sigalrm);
-		alarm(benchmp_sigalrm_timeout); 
-
 		waitpid(pids[i], NULL, 0);
-
-		alarm(0);
-		signal(SIGALRM, benchmp_sigalrm_handler);
 	}
 
 	if (pids) free(pids);
