@@ -3,7 +3,10 @@
 
 # Possible things to $(MAKE):
 #
-# build		(default) go to the source directory and build the benchmark
+# all		(default) build the full suite including the UBS extensions,
+#		same as "make ubs"
+# origin	go to the source directory and build the original
+#		lmbench suite (without UBS extensions)
 # results	go to the source directory and build and run the benchmark
 # rerun		run the benchmark again
 # see		see the results that came with this release
@@ -16,7 +19,9 @@
 
 SHELL=/bin/sh
 
-build: 
+all: ubs
+
+origin: 
 	cd src && $(MAKE)
 ubs: 
 	cd src && $(MAKE) ubs

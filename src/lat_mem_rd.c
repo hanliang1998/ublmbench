@@ -60,6 +60,12 @@ main(int ac, char **av)
 			if(grain_size != 8 && grain_size != 16 && grain_size != 32 && grain_size != 64 && grain_size != 128 && grain_size != 256) {
 				lmbench_usage(ac, av, usage);
 			}
+#ifndef __aarch64__
+			if (grain_size != 8) {
+				fprintf(stderr, "grain size %d is only supported on aarch64\n", grain_size);
+				lmbench_usage(ac, av, usage);
+			}
+#endif
 			break;
 		case 'J':
 			jump_size = true;
@@ -141,6 +147,9 @@ benchmark_loads_8B(iter_t iterations, void *cookie)
 	state->p[0] = (char*)p;
 }
 
+#if defined(__aarch64__)
+/* Multi-granularity wide loads below use aarch64 NEON ld1 instructions;
+ * other architectures only support the default 8B pointer chase. */
 #undef ONE
 #define ONE(p)                  \
 	asm volatile ( \
@@ -285,6 +294,7 @@ benchmark_loads_256B_ld1(iter_t iterations, void *cookie)
 	state->p[0] = (char*)p;
 }
 
+#endif /* __aarch64__ */
 
 void
 loads(size_t len, size_t range, size_t stride, 
@@ -321,6 +331,7 @@ loads(size_t len, size_t range, size_t stride,
 		case 8:
 			benchmark = benchmark_loads_8B;
 			break;
+#if defined(__aarch64__)
 		case 16:
 			benchmark = benchmark_loads_16B;
 			break;
@@ -336,6 +347,7 @@ loads(size_t len, size_t range, size_t stride,
 		case 256:
 			benchmark = benchmark_loads_256B_ld1;
 			break;
+#endif
 		default:
 			fprintf(stderr, "grain size %d not supported\n", grain_size);
 			exit(1);

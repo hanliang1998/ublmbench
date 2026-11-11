@@ -56,27 +56,24 @@ sh build.sh -t release -p
 
 ## 编译前准备
 
-1. 确认 ubs-mem SDK 已正确安装，头文件和库文件路径如上节所述
+1. 若需编译 UBS 测试套（`make ubs`），先确认 ubs-mem SDK 已正确安装，头文件和库文件路径如上节所述；仅编译原版测试套（`make origin`）时无需 SDK
 2. 确认 `libtirpc-devel` 已安装：`rpm -q libtirpc-devel`
-3. 确认 scripts 目录具备执行权限：
-   ```shell
-   dos2unix scripts/*
-   chmod +x scripts/*
-   ```
 
 ## 编译命令
 
 ```shell
-make ubs
+make
 ```
 
-编译成功后，可执行文件输出至 `bin/<OS>/` 目录下，其中 `<OS>` 为当前系统标识。
+`make` 默认编译全部测试套（等价于 `make ubs`）。
+
+编译成功后，可执行文件输出至 `bin/` 目录下。
 
 ## 编译说明
 
-- `make ubs`：编译所有 UBS 相关测试套（推荐）
-- `make build`：编译原版 lmbench 测试套（不含 UBS 扩展）
-- `make clean`：清理编译产物
+- `make` / `make ubs`：编译全部测试套，含原版 lmbench 与 UBS 扩展（需已安装 ubs-mem SDK）
+- `make origin`：仅编译原版 lmbench 测试套（不含 UBS 扩展，无需 ubs-mem SDK）
+- `make clean`：清理编译产物（含 `bin/` 下的可执行文件与目标文件）
 
 编译 `ubs` 目标时，Makefile 会自动链接以下 UBS 依赖：
 - 头文件搜索路径：`-I/usr/local/ubs_mem/include`
@@ -89,7 +86,7 @@ make ubs
 | 问题 | 解决方法 |
 |------|---------|
 | 找不到 `rpc/rpc.h` 等头文件 | `yum install libtirpc-devel` |
-| scripts 脚本格式错误或无执行权限 | `dos2unix scripts/* && chmod +x scripts/*` |
+| aarch64 上编译时打印 `unable to guess system type` | lmbench 自带的 gnu-os 脚本（2004 版 config.guess）未收录 aarch64 所致，不影响编译结果，产物直接位于 `bin/` 下 |
 
 # 四、使用方法
 
@@ -352,20 +349,6 @@ lmbench 在测试指针追逐时，会将内存从较小的初始值逐渐增大
 
 在内存较小时，测出的读时延对应 L1 缓存，随着内存增大，时延又分别对应 L2、L3、真实内存时延。若只想获取指定大小内存的读时延，可以添加 `-J` 参数，以跳过前面不同大小内存的测试。
 
-## 编译问题
-
-**Q：编译时找不到 `rpc/xdr.h` 等头文件**
-
-```shell
-yum install libtirpc-devel
-```
-
-**Q：scripts 脚本格式错误或无执行权限**
-
-```shell
-dos2unix scripts/*
-chmod +x scripts/*
-```
 
 ## 运行问题
 

@@ -18,7 +18,11 @@ done
 
 trap 'rm -f ${BASE}$$.s ${BASE}$$.c ${BASE}$$.o ${BASE}$$; exit 1' 1 2 15
 
-CFLAGS="$CFLAGS -I /usr/include/tirpc -march=armv8.7-a"
+CFLAGS="$CFLAGS -I /usr/include/tirpc"
+if ${CC} -dumpmachine 2>/dev/null | grep -q "^aarch64"
+then
+	CFLAGS="$CFLAGS -march=armv8.7-a"
+fi
 
 # check for HP-UX's ANSI compiler
 echo "main(int ac, char *av[]) { int i; }" > ${BASE}$$.c
