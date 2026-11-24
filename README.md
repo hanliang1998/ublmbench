@@ -30,33 +30,16 @@
 
 | 依赖 | 用途 | 安装方式 |
 |------|------|---------|
-| ubs-mem | 提供 UBSM 借用/共享内存 SDK | 见下方编译安装步骤 |
+| ubs-mem | 提供 UBSM 借用/共享内存 SDK | 安装 `ubs-mem-shmem` 软件包 |
 | libtirpc-devel | TI-RPC 开发库 | `yum install libtirpc-devel` |
 | gcc | C 语言编译器 | 系统自带或 `yum install gcc` |
 | make | 构建工具 | `yum install make` |
-
-## 安装 ubs-mem
-
-UB_lmbench 依赖 ubs-mem 提供的 SDK（头文件与动态库），需先编译安装 ubs-mem：
-
-```shell
-git clone https://atomgit.com/openeuler/ubs-mem.git
-cd ubs-mem
-sh build.sh -t release -p
-```
-
-构建完成后安装 RPM 包（产物位于 `build/release/output` 目录下），安装后 SDK 文件应位于以下路径：
-
-- 头文件：`/usr/local/ubs_mem/include`
-- 动态库：`/usr/local/ubs_mem/lib`
-
-> 详细的安装部署步骤请参考 [ubs-mem 安装部署文档](https://atomgit.com/openeuler/ubs-mem/blob/master/docs/zh/installation_deployment.md)。
 
 # 三、编译
 
 ## 编译前准备
 
-1. 若需编译 UBS 测试套（`make ubs`），先确认 ubs-mem SDK 已正确安装，头文件和库文件路径如上节所述；仅编译原版测试套（`make origin`）时无需 SDK
+1. 若需编译 UBS 测试套（`make ubs`），先确认 `ubs-mem-shmem` 软件包已安装；仅编译原版测试套（`make origin`）时无需 SDK
 2. 确认 `libtirpc-devel` 已安装：`rpm -q libtirpc-devel`
 
 ## 编译命令
@@ -75,11 +58,12 @@ make
 - `make origin`：仅编译原版 lmbench 测试套（不含 UBS 扩展，无需 ubs-mem SDK）
 - `make clean`：清理编译产物（含 `bin/` 下的可执行文件与目标文件）
 
-编译 `ubs` 目标时，Makefile 会自动链接以下 UBS 依赖：
-- 头文件搜索路径：`-I/usr/local/ubs_mem/include`
-- 库文件搜索路径：`-L/usr/local/ubs_mem/lib`
-- 链接库：`-lubsm_sdk`
-- 运行时库路径：`-Wl,-rpath=/usr/local/ubs_mem/lib`
+编译 `ubs` 目标时，Makefile 自动探测已安装的 ubs-mem SDK 头文件位置，无需手工指定路径：
+
+1. 优先执行 `rpm -ql ubs-mem-shmem` 定位 `ubs_mem_def.h` 所在目录（rpm 不可用或未装包时依次探测 `/usr/include/ubs_mem`、`/usr/include`、`/usr/local/ubs_mem/include`）
+2. 新版布局（头文件在 `/usr/include` 下）：仅追加 `-I<头文件目录>` 与 `-lubsm_sdk`，库位于 `/usr/lib64` 默认搜索路径，无需 `-L`/`-rpath`
+3. 旧版布局（头文件在 `/usr/local/ubs_mem/include`）：追加 `-I/usr/local/ubs_mem/include`、`-L/usr/local/ubs_mem/lib` 与 `-Wl,-rpath=/usr/local/ubs_mem/lib`
+4. 未找到 SDK 时构建报错终止，提示先安装 `ubs-mem-shmem` 包
 
 ## 常见编译问题
 
