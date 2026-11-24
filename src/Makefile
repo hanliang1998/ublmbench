@@ -126,8 +126,24 @@ lmbench: $(UTILS)
 	-@env CFLAGS=-O LDLIBS="-lm -ltirpc" MAKE="$(MAKE)" MAKEFLAGS="k$(MAKEFLAGS)" CC="$(CC)" OS="$(OS)" ../scripts/build opt
 
 ubs: lmbench
-	@env CFLAGS="-O" CPPFLAGS="-I/usr/local/ubs_mem/include" LDLIBS="-lm -ltirpc -L/usr/local/ubs_mem/lib -lubsm_sdk -Wl,-rpath=/usr/local/ubs_mem/lib" \
-	 MAKE="$(MAKE)" MAKEFLAGS="$(MAKEFLAGS)" CC="$(CC)" OS="$(OS)" ../scripts/build ub
+	@SDK_HDR=$$(rpm -ql ubs-mem-shmem 2>/dev/null | grep '/ubs_mem_def\.h$$' | head -n 1 | sed 's|/[^/]*$$||'); \
+	 if [ -z "$$SDK_HDR" ]; then \
+		for d in /usr/include/ubs_mem /usr/include /usr/local/ubs_mem/include; do \
+			[ -f "$$d/ubs_mem_def.h" ] && SDK_HDR="$$d" && break; \
+		done; \
+	 fi; \
+	 if [ -z "$$SDK_HDR" ]; then \
+		echo "ubs: ubs-mem SDK headers not found; install the ubs-mem-shmem RPM, or retry with SDK_HDR=<header-dir>" 1>&2; \
+		exit 1; \
+	 fi; \
+	 SDK_INC="-I$$SDK_HDR"; SDK_LINK=""; \
+	 case "$$SDK_HDR" in \
+		/usr/include|/usr/include/*) ;; \
+		*) SDK_LINK="-L$$SDK_HDR/../lib -Wl,-rpath=$$SDK_HDR/../lib";; \
+	 esac; \
+	 echo "ubs: using ubs-mem SDK headers in $$SDK_HDR"; \
+	 env CFLAGS="-O" CPPFLAGS="$$SDK_INC" LDLIBS="-lm -ltirpc $$SDK_LINK -lubsm_sdk" \
+		MAKE="$(MAKE)" MAKEFLAGS="$(MAKEFLAGS)" CC="$(CC)" OS="$(OS)" ../scripts/build ub
 
 results: lmbench
 	@env OS="${OS}" ../scripts/config-run
