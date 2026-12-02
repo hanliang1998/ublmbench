@@ -34,6 +34,7 @@ FILE			*ftiming;
 static volatile uint64	use_result_dummy;
 static		uint64	iterations;
 static		void	init_timing(void);
+static		stats_t*	child_stats = NULL;
 
 #if defined(hpux) || defined(__hpux)
 #include <sys/mman.h>
@@ -309,6 +310,7 @@ benchmp_parent(	int response,
 	result_t*	results = NULL;
 	result_t*	merged_results = NULL;
 	char*		signals = NULL;
+	stats_t*	child_stats = NULL;
 	unsigned char*	buf;
 	fd_set		fds_read, fds_error;
 	struct timeval	timeout;
@@ -323,7 +325,8 @@ benchmp_parent(	int response,
 	results = (result_t*)malloc(sizeof_result(repetitions));
 	merged_results = (result_t*)malloc(sizeof_result(parallel * repetitions));
 	signals = (char*)malloc(parallel * sizeof(char));
-	if (!results || !merged_results || !signals) return;
+	child_stats = (stats_t*)malloc(parallel * sizeof(stats_t));
+	if (!results || !merged_results || !signals || !child_stats) return;
 
 	/* Collect 'ready' signals */
 	for (i = 0; i < parallel * sizeof(char); i += bytes_read) {
@@ -444,6 +447,9 @@ benchmp_parent(	int response,
 				goto error_exit;
 			}
 		}
+		set_results(results);
+		record_stats(&child_stats[i]);
+
 		for (j = 0; j < results->N; ++j) {
 			insertsort(results->v[j].u, 
 				   results->v[j].n, merged_results);
@@ -458,6 +464,7 @@ benchmp_parent(	int response,
 
 	/* Compute median time; iterations is constant! */
 	set_results(merged_results);
+	set_child_stats(child_stats);
 
 	goto cleanup_exit;
 error_exit:
@@ -470,6 +477,7 @@ error_exit:
 		waitpid(pids[i], NULL, 0);
 	}
 	free(merged_results);
+	free(child_stats);
 cleanup_exit:
 	close(response);
 	close(start_signal);
@@ -1311,6 +1319,27 @@ save_average(void)
 	fprintf(stderr, "save_average: N=%d, n=%lu, u=%lu\n", results->N, (unsigned long)n, (unsigned long)u);
 #endif /* _DEBUG */
 	save_n(n); settime(u);
+}
+
+void
+record_stats(stats_t *stats)
+{
+	if (stats) {
+		stats->time = gettime();
+		stats->n = get_n();
+	}
+}
+
+void
+set_child_stats(stats_t *stats)
+{
+	child_stats = stats;
+}
+
+stats_t*
+get_child_stats()
+{
+	return (child_stats);
 }
 
 /*
