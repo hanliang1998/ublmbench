@@ -200,6 +200,12 @@ typedef struct {
 	int	N;
 	value_t	v[TRIES];
 } result_t;
+
+typedef struct {
+	uint64	time;
+	uint64	n;
+} stats_t;
+
 int	sizeof_result(int N);
 void    insertinit(result_t *r);
 void    insertsort(uint64, uint64, result_t *);
@@ -208,6 +214,9 @@ void	save_minimum();
 void	save_average(void);
 void	set_results(result_t *r);
 result_t* get_results();
+void    record_stats(stats_t *stats);
+void    set_child_stats(stats_t *stats);
+stats_t* get_child_stats();
 
 
 #define	BENCHO(loop_body, overhead_body, enough) { 			\

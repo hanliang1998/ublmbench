@@ -55,21 +55,23 @@ typedef struct _state {
 } state_t;
 
 void	adjusted_bandwidth(uint64 t, uint64 b, uint64 iter, double ovrhd);
+void	print_child_bandwidth(uint64 bytes, int parallel, double ovrhd);
 
 int
 main(int ac, char **av)
 {
 	int	parallel = 1;
 	int	warmup = 0;
-	int	repetitions = -1;
+	int	repetitions = TRIES;
+	int	verbose = 0;
 	size_t	nbytes;
 	state_t	state;
 	int	c;
-	char	*usage = "[-P <parallelism>] [-W <warmup>] [-N <repetitions>] <size> what [conflict]\nwhat: rd wr rdwr cp fwr frd fcp bzero bcopy\n<size> must be larger than 512";
+	char	*usage = "[-P <parallelism>] [-W <warmup>] [-N <repetitions>] [-v] <size> what [conflict]\nwhat: rd wr rdwr cp fwr frd fcp bzero bcopy\n<size> must be larger than 512";
 
 	state.overhead = 0;
 
-	while (( c = getopt(ac, av, "P:W:N:")) != EOF) {
+	while (( c = getopt(ac, av, "P:W:N:v")) != EOF) {
 		switch(c) {
 		case 'P':
 			parallel = atoi(optarg);
@@ -80,6 +82,9 @@ main(int ac, char **av)
 			break;
 		case 'N':
 			repetitions = atoi(optarg);
+			break;
+		case 'v':
+			verbose = 1;
 			break;
 		default:
 			lmbench_usage(ac, av, usage);
@@ -135,8 +140,11 @@ main(int ac, char **av)
 	} else {
 		lmbench_usage(ac, av, usage);
 	}
-	adjusted_bandwidth(gettime(), nbytes, 
+	adjusted_bandwidth(gettime(), nbytes,
 			   get_n() * parallel, state.overhead);
+	if (verbose) {
+		print_child_bandwidth(nbytes, parallel, state.overhead);
+	}
 	return(0);
 }
 
@@ -461,6 +469,41 @@ void adjusted_bandwidth(uint64 time, uint64 bytes, uint64 iter, double overhd)
 	} else {
 		(void) fprintf(ftiming, "%.2f\n", mb/secs);
 	}
+}
+
+/*
+ * Print each child's own bandwidth (from its own median time) and
+ * the sum of them; requires -v.
+ */
+void print_child_bandwidth(uint64 bytes, int parallel, double overhd)
+{
+	extern FILE *ftiming;
+	stats_t *child_stats = get_child_stats();
+	double	mb = bytes / MB;
+	double	bw_sum = 0.;
+	int	i;
+
+	if (!child_stats)
+		return;
+
+	if (!ftiming) ftiming = stderr;
+
+	for (i = 0; i < parallel; ++i) {
+		double	secs, bw;
+		uint64	u = child_stats[i].time;
+		uint64	n = child_stats[i].n;
+
+		if (u == 0)
+			continue;
+		secs = ((double)u / (double)n - overhd) / 1000000.0;
+		if (secs <= 0.)
+			continue;
+		bw = mb / secs;
+		bw_sum += bw;
+		(void) fprintf(ftiming, "child %d bandwidth: %.2f MB/sec\n",
+				i, bw);
+	}
+	(void) fprintf(ftiming, "bandwidth sum: %.2f MB/sec\n", bw_sum);
 }
 
 
