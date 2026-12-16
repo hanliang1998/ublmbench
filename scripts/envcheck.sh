@@ -246,6 +246,7 @@ if have_cmd gcc && [ -n "$SDK_HDR" ] && [ -n "$LIB_SDK" ]; then
     TMP_O="/tmp/ublmbench-sdk-$$"
     TMP_ERR="/tmp/ublmbench-sdk-$$.err"
     cat >"$TMP_C" <<'EOF'
+#include <stdbool.h>
 #include <ubs_mem_def.h>
 #include <ubs_mem.h>
 int main(void) { return 0; }
@@ -260,7 +261,7 @@ EOF
         fail "could not link a sample program against libubsm_sdk"
         info "linker stderr (${TMP_ERR}):"
         sed -n '1,12p' "$TMP_ERR" | while IFS= read -r line; do info "  ${line}"; done
-        info "typical fix: dnf install -y libtirpc-devel gcc-c++"
+        info "typical fix: dnf install -y libtirpc-devel gcc-c++; C files must include <stdbool.h> before ubs_mem_def.h"
     fi
     rm -f "$TMP_C" "$TMP_O"
 fi
