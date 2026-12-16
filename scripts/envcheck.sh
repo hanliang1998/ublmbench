@@ -271,13 +271,17 @@ section "Built ublmbench binaries"
 
 UB_BINS="bw_mem_ub bw_mem_ub_64B lat_mem_rd_ub lat_mem_wr_ub lat_mem_wr_ub_shm lat_mem_wr_ub_shm_64B traverse_lat_rd_ub_64B ub_mem_demo ub_shm_region_ctl"
 FOUND_BINDIR=""
-for d in "${ROOT}/bin/"*; do
-    [ -d "$d" ] || continue
-    if [ -x "${d}/bw_mem_ub" ]; then
-        FOUND_BINDIR="$d"
-        break
-    fi
-done
+if [ -x "${ROOT}/bin/bw_mem_ub" ]; then
+    FOUND_BINDIR="${ROOT}/bin"
+else
+    for d in "${ROOT}/bin/"*; do
+        [ -d "$d" ] || continue
+        if [ -x "${d}/bw_mem_ub" ]; then
+            FOUND_BINDIR="$d"
+            break
+        fi
+    done
+fi
 if [ -n "$FOUND_BINDIR" ]; then
     pass "UB binaries in ${FOUND_BINDIR#"$ROOT"/}"
     missing=""
@@ -292,8 +296,8 @@ if [ -n "$FOUND_BINDIR" ]; then
         warn "missing binaries:${missing} (run: make / make ubs)"
     fi
 else
-    info "no compiled UB binaries yet under bin/*/ ; run 'make' after the build checks pass"
-    info "lmbench writes executables to bin/<os>/ (for example bin/aarch64-linux-gnu/)"
+    info "no compiled UB binaries yet under bin/ or bin/*/ ; run 'make' after the build checks pass"
+    info "on aarch64, gnu-os often leaves OS empty so binaries land in bin/ (paths like bin//foo.o)"
 fi
 
 if [ "$MODE" = "build" ]; then
@@ -465,14 +469,15 @@ section "How to run (after PASS)"
 
 info "Compile:  cd ${ROOT} && make          # or: make ubs"
 info "Origin only (no SDK):  make origin"
-info "Binaries land in bin/<os>/  e.g. bin/aarch64-linux-gnu/"
+info "Binaries: ./bin/bw_mem_ub  (or bin/<os>/ if OS was detected)"
 if [ -n "$FOUND_BINDIR" ]; then
     info "This tree: PATH=\"${FOUND_BINDIR}:\$PATH\""
+    info "or: ${FOUND_BINDIR}/bw_mem_ub ..."
 fi
 info "Shared-memory bandwidth (recommended -H, no shared-domain setup):"
-info "  bw_mem_ub -P 2 -N 5 -W 3 -s -m 8 -H <provider-hostname> 128M rd"
+info "  ./bin/bw_mem_ub -P 2 -N 5 -W 3 -s -m 8 -H <provider-hostname> 128M rd"
 info "Lease bandwidth (UBSE picks the lender if -T/-k/-u/-p are omitted):"
-info "  bw_mem_ub -P 2 -N 5 -W 3 -m 0 128M rd"
+info "  ./bin/bw_mem_ub -P 2 -N 5 -W 3 -m 0 128M rd"
 info "Pingpong write latency needs two nodes (start server, then client -c)."
 info "See README.md section 四 for flags, -T affinity_{x} regions, and topology."
 

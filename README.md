@@ -116,15 +116,17 @@ chmod +x scripts/setup-vscode-intellisense.sh
 
 # 四、使用方法
 
-可执行文件在 `bin/<os>/` 下（例如 `bin/aarch64-linux-gnu/`），不是仓库根目录。编译后任选一种方式调用：
+可执行文件在 `bin/` 下。aarch64 上 lmbench 的 `OS` 经常探测失败，产物会直接落在 `bin/bw_mem_ub`（路径里出现 `bin//` 也是这个原因）；探测成功时则在 `bin/<os>/`（例如 `bin/aarch64-linux-gnu/`）。
 
 ```shell
 make
-BINDIR=$(ls -d bin/*/ 2>/dev/null | head -n 1)
-export PATH="$PWD/${BINDIR}:$PATH"
-# 或
-cd bin/aarch64-linux-gnu    # 按本机实际目录
-./bw_mem_ub
+# 看实际落点
+find bin -name bw_mem_ub
+# 直接跑（OS 为空时）
+./bin/bw_mem_ub
+# 或把目录加进 PATH
+export PATH="$(dirname "$(find "$PWD/bin" -name bw_mem_ub | head -n 1)"):$PATH"
+bw_mem_ub
 ```
 
 共享内存推荐用 `-H <内存提供方 hostname>`，**不必**先建共享域。借用内存可不指定 `-T/-k/-u/-p`，由 UBSE 选借出方；手动指定时四个参数必须一起给。hostname / slot / socket / port 以拓扑为准：
