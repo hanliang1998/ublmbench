@@ -93,6 +93,12 @@ rpm_query() {
     fi
 }
 
+# Locale-independent: rpm -q exits 1 when the package is missing
+# (openEuler prints "未安装软件包 ...", English prints "package ... is not installed").
+rpm_installed() {
+    have_cmd rpm && rpm -q "$1" >/dev/null 2>&1
+}
+
 detect_sdk_header_dir() {
     local sdk_hdr="" d
     if have_cmd rpm; then
@@ -183,13 +189,12 @@ for d in /usr/include/tirpc /usr/include; do
         break
     fi
 done
-PKG_TIRPC="$(rpm_query libtirpc-devel)"
 if [ -n "$TIRPC_HDR" ]; then
-    pass "libtirpc headers at ${TIRPC_HDR} (${PKG_TIRPC:-installed without rpm})"
-elif echo "$PKG_TIRPC" | grep -q 'not installed\|^$'; then
-    fail "libtirpc-devel not found (yum/dnf install libtirpc-devel); needed for rpc/rpc.h"
+    pass "libtirpc headers at ${TIRPC_HDR}"
+elif rpm_installed libtirpc-devel; then
+    pass "libtirpc-devel: $(rpm_query libtirpc-devel)"
 else
-    pass "libtirpc-devel: ${PKG_TIRPC}"
+    fail "libtirpc-devel not found (dnf install -y libtirpc-devel); needed for rpc/rpc.h when compiling lmbench"
 fi
 
 if [ "$ARCH" = "aarch64" ] && have_cmd gcc; then
@@ -206,7 +211,6 @@ fi
 section "ubs-mem SDK (compile + link)"
 
 SDK_HDR="$(detect_sdk_header_dir)"
-PKG_SHMEM="$(rpm_query ubs-mem-shmem)"
 if [ -n "$SDK_HDR" ] && [ -f "${SDK_HDR}/ubs_mem_def.h" ]; then
     pass "ubs-mem headers in ${SDK_HDR} (ubs_mem_def.h)"
 else
@@ -217,12 +221,10 @@ if [ -n "$SDK_HDR" ] && [ -f "${SDK_HDR}/ubs_mem.h" ]; then
 elif [ -n "$SDK_HDR" ]; then
     fail "ubs_mem.h missing next to ubs_mem_def.h in ${SDK_HDR}"
 fi
-if echo "$PKG_SHMEM" | grep -q 'not installed\|^$'; then
-    if [ -n "$SDK_HDR" ]; then
-        warn "ubs-mem-shmem RPM not queried/installed; headers found outside the package"
-    fi
-else
-    pass "package ${PKG_SHMEM}"
+if rpm_installed ubs-mem-shmem; then
+    pass "package $(rpm_query ubs-mem-shmem)"
+elif [ -n "$SDK_HDR" ]; then
+    warn "ubs-mem-shmem RPM not queried/installed; headers found outside the package"
 fi
 
 LIB_SDK="$(find_lib libubsm_sdk.so | head -n 1)"
@@ -242,16 +244,23 @@ fi
 if have_cmd gcc && [ -n "$SDK_HDR" ] && [ -n "$LIB_SDK" ]; then
     TMP_C="/tmp/ublmbench-sdk-$$.c"
     TMP_O="/tmp/ublmbench-sdk-$$"
+    TMP_ERR="/tmp/ublmbench-sdk-$$.err"
     cat >"$TMP_C" <<'EOF'
 #include <ubs_mem_def.h>
 #include <ubs_mem.h>
 int main(void) { return 0; }
 EOF
     LINK_DIR="$(dirname "$LIB_SDK")"
-    if gcc -std=gnu11 -I"$SDK_HDR" -I/usr/include/tirpc -L"$LINK_DIR" "$TMP_C" -lubsm_sdk -o "$TMP_O" 2>/tmp/ublmbench-sdk-$$.err; then
+    # Match src/Makefile ubs target, then retry with SDK transitive libs if needed.
+    SDK_CC=(gcc -std=gnu11 -I"$SDK_HDR" -I/usr/include/tirpc -L"$LINK_DIR" "$TMP_C" -o "$TMP_O")
+    if "${SDK_CC[@]}" -lm -ltirpc -lubsm_sdk 2>"$TMP_ERR" ||
+        "${SDK_CC[@]}" -lm -ltirpc -lubsm_sdk -lubse-client -lstdc++ -ldl -lpthread 2>"$TMP_ERR"; then
         pass "sample program linked against libubsm_sdk"
     else
-        fail "could not link a sample program against libubsm_sdk (see /tmp/ublmbench-sdk-$$.err)"
+        fail "could not link a sample program against libubsm_sdk"
+        info "linker stderr (${TMP_ERR}):"
+        sed -n '1,12p' "$TMP_ERR" | while IFS= read -r line; do info "  ${line}"; done
+        info "typical fix: dnf install -y libtirpc-devel gcc-c++"
     fi
     rm -f "$TMP_C" "$TMP_O"
 fi
@@ -301,23 +310,19 @@ fi
 section "Runtime packages and services"
 
 for pkg in ubs-engine ubs-engine-client-libs; do
-    q="$(rpm_query "$pkg")"
-    if echo "$q" | grep -q 'not installed\|^$'; then
-        if [ "$pkg" = "ubs-engine" ]; then
-            fail "package ${pkg} not installed (provides ubse.service / ubsectl)"
-        else
-            warn "package ${pkg} not installed"
-        fi
+    if rpm_installed "$pkg"; then
+        pass "package $(rpm_query "$pkg")"
+    elif [ "$pkg" = "ubs-engine" ]; then
+        fail "package ${pkg} not installed (provides ubse.service / ubsectl)"
     else
-        pass "package ${q}"
+        warn "package ${pkg} not installed"
     fi
 done
 
 OBMM_RPM=""
 for pkg in obmm kmod-obmm libobmm; do
-    q="$(rpm_query "$pkg")"
-    if ! echo "$q" | grep -q 'not installed\|^$'; then
-        OBMM_RPM="$q"
+    if rpm_installed "$pkg"; then
+        OBMM_RPM="$(rpm_query "$pkg")"
         break
     fi
 done
@@ -387,7 +392,9 @@ fi
 # ---------------------------------------------------------------------------
 section "User groups (SDK / UBSE)"
 
-if getent group ubsmd >/dev/null 2>&1; then
+if [ "$(id -u)" -eq 0 ]; then
+    pass "running as root; ubsmd/ubse group membership is not required"
+elif getent group ubsmd >/dev/null 2>&1; then
     if in_group ubsmd; then
         pass "current user is in group ubsmd (required to talk to ubsmd IPC)"
     else
@@ -396,14 +403,16 @@ if getent group ubsmd >/dev/null 2>&1; then
 else
     warn "group ubsmd does not exist (ubs-mem-shmem not fully installed?)"
 fi
-if getent group ubse >/dev/null 2>&1; then
-    if in_group ubse; then
-        pass "current user is in group ubse (needed for some UBSE topo/shm APIs)"
+if [ "$(id -u)" -ne 0 ]; then
+    if getent group ubse >/dev/null 2>&1; then
+        if in_group ubse; then
+            pass "current user is in group ubse (needed for some UBSE topo/shm APIs)"
+        else
+            warn "current user is not in group ubse (usermod -aG ubse $(id -un); then re-login)"
+        fi
     else
-        warn "current user is not in group ubse (usermod -aG ubse $(id -un); then re-login)"
+        info "group ubse does not exist on this host"
     fi
-else
-    info "group ubse does not exist on this host"
 fi
 
 # ---------------------------------------------------------------------------
@@ -442,12 +451,12 @@ fi
 
 UB_NICS=""
 if have_cmd ip; then
-    UB_NICS="$(ip -o link show 2>/dev/null | awk -F': ' '{print $2}' | grep -E '^(bonding_dev|ub)' || true)"
+    UB_NICS="$(ip -o link show 2>/dev/null | awk -F': ' '{print $2}' | grep -iE 'bonding_dev|^ub|400GUB|urma' || true)"
 fi
 if [ -n "$UB_NICS" ]; then
     pass "UB-looking netdevs: $(echo "$UB_NICS" | tr '\n' ' ')"
 else
-    warn "no bonding_dev_* / ub* netdev (ubsm lock default is bonding_dev_0; supernode usually has UB NICs)"
+    warn "no bonding_dev_* / ub* / 400GUB netdev in ip-link (ubsectl topo may still show UB ports)"
 fi
 
 # ---------------------------------------------------------------------------
