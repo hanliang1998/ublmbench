@@ -72,6 +72,23 @@ make
 | 找不到 `rpc/rpc.h` 等头文件 | `yum install libtirpc-devel` |
 | aarch64 上编译时打印 `unable to guess system type` | lmbench 自带的 gnu-os 脚本（2004 版 config.guess）未收录 aarch64 所致，不影响编译结果，产物直接位于 `bin/` 下 |
 
+## VS Code 转到定义（Ctrl+单击）
+
+ublmbench 源码在 `src/`，还依赖 `libtirpc` 与 ubs-mem SDK 头文件。VS Code 默认找不到定义，Ctrl+单击不会跳转。
+
+1. 用「打开文件夹」打开 **ublmbench 仓库根目录**（包含 `src/`、`Makefile`、`README.md` 的那一层）。
+2. 安装扩展 [C/C++](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools)（`ms-vscode.cpptools`）。不要同时启用 Clangd，两个语言服务会抢「转到定义」。
+3. 状态栏选择配置 `linux-aarch64` 或 `linux-x64`，然后 `Ctrl+Shift+P` → `Developer: Reload Window`。
+4. 如果 Ctrl+单击变成了多光标，把 `editor.multiCursorModifier` 设为 `alt`（仓库 `.vscode/settings.json` 已设置）。
+5. 更准确的跳转（可选，含 SDK 头文件）需要生成编译数据库：
+
+```shell
+chmod +x scripts/setup-vscode-intellisense.sh
+./scripts/setup-vscode-intellisense.sh
+```
+
+然后 `Ctrl+Shift+P` → `C/C++: Reset IntelliSense Database`。仓库已提交 `.vscode` 配置，即使未安装 ubs-mem SDK，工程内部符号也可以跳转。跳转到 `ubs_mem.h` 等 SDK 头文件仍需安装 `ubs-mem-shmem` 与 `libtirpc-devel`。
+
 # 四、使用方法
 
 ## 测试套

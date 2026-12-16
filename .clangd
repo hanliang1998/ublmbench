@@ -1,0 +1,10 @@
+CompileFlags:
+  CompilationDatabase: .
+  Add:
+    - -std=gnu11
+    - -D_GNU_SOURCE
+    - -I.
+    - -Isrc
+    - -I/usr/include/tirpc
+    - -I/usr/include/ubs_mem
+    - -I/usr/local/ubs_mem/include

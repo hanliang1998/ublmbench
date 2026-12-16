@@ -1,0 +1,367 @@
+[
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c busy.c",
+    "file": "busy.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c bw_file_rd.c",
+    "file": "bw_file_rd.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c bw_mem.c",
+    "file": "bw_mem.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c bw_mem_ub.c",
+    "file": "bw_mem_ub.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c bw_mem_ub_64B.c",
+    "file": "bw_mem_ub_64B.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c bw_mmap_rd.c",
+    "file": "bw_mmap_rd.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c bw_pipe.c",
+    "file": "bw_pipe.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c bw_tcp.c",
+    "file": "bw_tcp.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c bw_udp.c",
+    "file": "bw_udp.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c bw_unix.c",
+    "file": "bw_unix.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c cache.c",
+    "file": "cache.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c clock.c",
+    "file": "clock.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c disk.c",
+    "file": "disk.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c enough.c",
+    "file": "enough.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c flushdisk.c",
+    "file": "flushdisk.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c getopt.c",
+    "file": "getopt.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c hello.c",
+    "file": "hello.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_cmd.c",
+    "file": "lat_cmd.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_connect.c",
+    "file": "lat_connect.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_ctx.c",
+    "file": "lat_ctx.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_dram_page.c",
+    "file": "lat_dram_page.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_fcntl.c",
+    "file": "lat_fcntl.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_fifo.c",
+    "file": "lat_fifo.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_fs.c",
+    "file": "lat_fs.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_http.c",
+    "file": "lat_http.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_mem_rd.c",
+    "file": "lat_mem_rd.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_mem_rd_ub.c",
+    "file": "lat_mem_rd_ub.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_mem_wr_ub.c",
+    "file": "lat_mem_wr_ub.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_mem_wr_ub_shm.c",
+    "file": "lat_mem_wr_ub_shm.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_mem_wr_ub_shm_64B.c",
+    "file": "lat_mem_wr_ub_shm_64B.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_mmap.c",
+    "file": "lat_mmap.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_ops.c",
+    "file": "lat_ops.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_pagefault.c",
+    "file": "lat_pagefault.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_pipe.c",
+    "file": "lat_pipe.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_pmake.c",
+    "file": "lat_pmake.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_proc.c",
+    "file": "lat_proc.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_rand.c",
+    "file": "lat_rand.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_rpc.c",
+    "file": "lat_rpc.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_select.c",
+    "file": "lat_select.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_sem.c",
+    "file": "lat_sem.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_sig.c",
+    "file": "lat_sig.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_syscall.c",
+    "file": "lat_syscall.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_tcp.c",
+    "file": "lat_tcp.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_udp.c",
+    "file": "lat_udp.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_unix.c",
+    "file": "lat_unix.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_unix_connect.c",
+    "file": "lat_unix_connect.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lat_usleep.c",
+    "file": "lat_usleep.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lib_debug.c",
+    "file": "lib_debug.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lib_mem.c",
+    "file": "lib_mem.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lib_mem_ub.c",
+    "file": "lib_mem_ub.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lib_sched.c",
+    "file": "lib_sched.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lib_stats.c",
+    "file": "lib_stats.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lib_tcp.c",
+    "file": "lib_tcp.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lib_timing.c",
+    "file": "lib_timing.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lib_udp.c",
+    "file": "lib_udp.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lib_unix.c",
+    "file": "lib_unix.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c line.c",
+    "file": "line.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lmdd.c",
+    "file": "lmdd.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c lmhttp.c",
+    "file": "lmhttp.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c loop_o.c",
+    "file": "loop_o.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c memsize.c",
+    "file": "memsize.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c mhz.c",
+    "file": "mhz.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c msleep.c",
+    "file": "msleep.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c par_mem.c",
+    "file": "par_mem.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c par_ops.c",
+    "file": "par_ops.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c rhttp.c",
+    "file": "rhttp.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c seek.c",
+    "file": "seek.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c stream.c",
+    "file": "stream.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c timing_o.c",
+    "file": "timing_o.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c tlb.c",
+    "file": "tlb.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c traverse_lat_rd_ub_64B.c",
+    "file": "traverse_lat_rd_ub_64B.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c ub_mem_demo.c",
+    "file": "ub_mem_demo.c"
+  },
+  {
+    "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c ub_shm_region_ctl.c",
+    "file": "ub_shm_region_ctl.c"
+  }
+]

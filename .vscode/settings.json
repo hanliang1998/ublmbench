@@ -1,0 +1,26 @@
+{
+    "editor.multiCursorModifier": "alt",
+    "editor.gotoLocation.multipleDefinitions": "goto",
+    "editor.gotoLocation.multipleImplementations": "goto",
+    "C_Cpp.intelliSenseEngine": "default",
+    "C_Cpp.intelliSenseEngineFallback": "enabled",
+    "C_Cpp.autocomplete": "default",
+    "C_Cpp.workspaceSymbols": "All",
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/compile_commands.json",
+    "C_Cpp.default.cStandard": "gnu11",
+    "C_Cpp.default.includePath": [
+        "${workspaceFolder}",
+        "${workspaceFolder}/src",
+        "/usr/include",
+        "/usr/include/tirpc",
+        "/usr/include/ubs_mem",
+        "/usr/local/ubs_mem/include"
+    ],
+    "C_Cpp.tagParserBrowse.limitSymbolsToIncludedHeaders": false,
+    "C_Cpp.files.exclude": {
+        "**/.git": true
+    },
+    "files.watcherExclude": {
+        "**/bin/**": true
+    }
+}
