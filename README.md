@@ -24,16 +24,32 @@
 ## 系统要求
 
 - **操作系统**：推荐 openEuler 24.03 LTS SP3 或更高版本
-- **硬件**：支持灵衢（UB）硬件能力的超节点
+- **硬件**：支持灵衢（UB）的超节点（TaiShan 500/950 SuperPod 或同等配备 UB CPU 的服务器），不是普通虚拟机
+- **架构**：UB 测试套按 **aarch64** 编写；`bw_mem_ub_64B`、`traverse_lat_rd_ub_64B`、`lat_mem_wr_ub_shm_64B` 使用 LD64B/ST64B（`scripts/build` 在 aarch64 上加 `-march=armv8.7-a`）
+- **节点**：共享内存带宽可在本机对另一 hostname 申请；pingpong 写时延需要 **两台** 已加入同一超节点的机器（先 server 后 client）
 
 ## 软件依赖
 
+编译（`make` / `make ubs`）：
+
 | 依赖 | 用途 | 安装方式 |
 |------|------|---------|
-| ubs-mem | 提供 UBSM 借用/共享内存 SDK | 安装 `ubs-mem-shmem` 软件包 |
-| libtirpc-devel | TI-RPC 开发库 | `yum install libtirpc-devel` |
-| gcc | C 语言编译器 | 系统自带或 `yum install gcc` |
-| make | 构建工具 | `yum install make` |
+| gcc、make | 编译 | `yum install gcc make` |
+| libtirpc-devel | TI-RPC 头文件（`rpc/rpc.h`） | `yum install libtirpc-devel` |
+| ubs-mem-shmem | UBSM SDK 头文件与 `libubsm_sdk.so` | `dnf install -y ubs-mem-shmem` |
+
+运行 UB 测试套还需要（安装 `ubs-mem-shmem` 时包管理器通常会带上 Engine）：
+
+| 依赖 | 用途 |
+|------|------|
+| `ubs-engine`、`ubs-engine-client-libs` | `ubse.service`、`ubsectl`、`libubse-client.so.1` |
+| `ubsmd.service` | UBS Memory 守护进程；`systemctl status ubsmd` 的 Status 须为 `available` |
+| 当前用户属于 `ubsmd` 组（建议同时加入 `ubse`） | SDK 才能连 `/run/matrix/memory/MxmAgentIpcServer` |
+| `/var/run/ubse/ubse.sock` | ubsmd / SDK 访问 UBS Engine |
+| `/dev/obmm`、`/dev/uburma*`、OBMM/UB 内核模块 | 导出/导入远端内存 |
+| `audit-libs`（`libaudit.so.1`） | ubse 启动时 dlopen；缺失会导致 Engine 起不来 |
+
+仅编译原版 lmbench（`make origin`）时不需要 ubs-mem SDK 和 UB 硬件。
 
 # 三、编译
 
@@ -41,6 +57,15 @@
 
 1. 若需编译 UBS 测试套（`make ubs`），先确认 `ubs-mem-shmem` 软件包已安装；仅编译原版测试套（`make origin`）时无需 SDK
 2. 确认 `libtirpc-devel` 已安装：`rpm -q libtirpc-devel`
+3. 在超节点上检查编译+运行环境（不申请内存、不改服务）：
+
+```shell
+bash scripts/envcheck.sh
+# 只检查能否编译：
+bash scripts/envcheck.sh --build-only
+# 额外打印拓扑（给 -H / -T / -k / -u / -p 用）：
+bash scripts/envcheck.sh --topo
+```
 
 ## 编译命令
 
@@ -70,7 +95,7 @@ make
 | 问题 | 解决方法 |
 |------|---------|
 | 找不到 `rpc/rpc.h` 等头文件 | `yum install libtirpc-devel` |
-| aarch64 上编译时打印 `unable to guess system type` | lmbench 自带的 gnu-os 脚本（2004 版 config.guess）未收录 aarch64 所致，不影响编译结果，产物直接位于 `bin/` 下 |
+| aarch64 上编译时打印 `unable to guess system type` | lmbench 自带的 gnu-os 脚本（2004 版 config.guess）未收录 aarch64 所致，不影响编译结果，产物位于 `bin/<os>/` |
 
 ## VS Code 转到定义（Ctrl+单击）
 
@@ -90,6 +115,25 @@ chmod +x scripts/setup-vscode-intellisense.sh
 然后 `Ctrl+Shift+P` → `C/C++: Reset IntelliSense Database`。仓库已提交 `.vscode` 配置，即使未安装 ubs-mem SDK，工程内部符号也可以跳转。跳转到 `ubs_mem.h` 等 SDK 头文件仍需安装 `ubs-mem-shmem` 与 `libtirpc-devel`。
 
 # 四、使用方法
+
+可执行文件在 `bin/<os>/` 下（例如 `bin/aarch64-linux-gnu/`），不是仓库根目录。编译后任选一种方式调用：
+
+```shell
+make
+BINDIR=$(ls -d bin/*/ 2>/dev/null | head -n 1)
+export PATH="$PWD/${BINDIR}:$PATH"
+# 或
+cd bin/aarch64-linux-gnu    # 按本机实际目录
+./bw_mem_ub
+```
+
+共享内存推荐用 `-H <内存提供方 hostname>`，**不必**先建共享域。借用内存可不指定 `-T/-k/-u/-p`，由 UBSE 选借出方；手动指定时四个参数必须一起给。hostname / slot / socket / port 以拓扑为准：
+
+```shell
+sudo -u ubse ubsectl display topo -t cpu
+```
+
+下面命令里的 `node1`、`-T 2` 等请换成拓扑里的真实值。`-m` 是 UBSM flag（共享常用 `8` = import NC；借用常用 `0`/`32`/`64`），详见「参数说明」。
 
 ## 测试套
 
@@ -353,7 +397,7 @@ lmbench 在测试指针追逐时，会将内存从较小的初始值逐渐增大
 
 ## 运行问题
 
-> 提示：大多数问题都是环境问题，请先排查环境配置以及工具用法、参数是否符合要求（比如 `-H` 的 hostname 是不是打错了）。用同样的工具换一个环境跑，如果能跑通，则能够证实环境问题。
+> 提示：大多数问题都是环境问题。先在本机跑 `bash scripts/envcheck.sh`（需要拓扑时加 `--topo`），再核对参数（比如 `-H` 的 hostname 是否打错）。用同样的工具换一个环境跑，如果能跑通，则能够证实环境问题。
 
 **Q：创建共享内存报错 Error 6050**
 
