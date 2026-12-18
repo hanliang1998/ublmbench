@@ -356,6 +356,11 @@
   },
   {
     "directory": "src",
+    "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c ub_gpu_hold.c",
+    "file": "ub_gpu_hold.c"
+  },
+  {
+    "directory": "src",
     "command": "/usr/bin/gcc -std=gnu11 -D_GNU_SOURCE -I. -I/usr/include/tirpc -I/usr/include/ubs_mem -I/usr/local/ubs_mem/include -c ub_mem_demo.c",
     "file": "ub_mem_demo.c"
   },
