@@ -80,13 +80,13 @@ SRCS =  bw_file_rd.c bw_mem.c bw_mmap_rd.c bw_pipe.c bw_tcp.c bw_udp.c	\
 # UB-specific sources; they require the ubs-mem SDK headers to compile
 UB_SRCS = bw_mem_ub.c bw_mem_ub_64B.c lat_mem_rd_ub.c lat_mem_wr_ub.c \
 	lat_mem_wr_ub_shm.c lat_mem_wr_ub_shm_64B.c traverse_lat_rd_ub_64B.c \
-	ub_mem_demo.c ub_shm_region_ctl.c lib_mem_ub.c lib_mem_ub.h
+	ub_mem_demo.c ub_gpu_hold.c ub_shm_region_ctl.c lib_mem_ub.c lib_mem_ub.h
 
 ASMS =  $O/bw_file_rd.s $O/bw_mem.s $O/bw_mem_ub.s $O/bw_mem_ub_64B.s $O/bw_mmap_rd.s $O/bw_pipe.s 	\
 	$O/bw_tcp.s $O/bw_udp.s $O/bw_unix.s $O/clock.s	 $O/traverse_lat_rd_ub_64B.s	\
 	$O/disk.s $O/enough.s $O/flushdisk.s $O/getopt.s $O/hello.s	\
 	$O/lat_connect.s $O/lat_ctx.s lat_fcntl.s $O/lat_fifo.s		\
-	$O/lat_fs.s $O/lat_mem_rd.s $O/lat_mem_rd_ub.s $O/lat_mem_wr_ub.s $O/lat_mem_wr_ub_shm.s $O/lat_mem_wr_ub_shm_64B.s $O/ub_mem_demo.s $O/lat_mmap.s $O/lat_ops.s		\
+	$O/lat_fs.s $O/lat_mem_rd.s $O/lat_mem_rd_ub.s $O/lat_mem_wr_ub.s $O/lat_mem_wr_ub_shm.s $O/lat_mem_wr_ub_shm_64B.s $O/ub_mem_demo.s $O/ub_gpu_hold.s $O/lat_mmap.s $O/lat_ops.s		\
 	$O/lat_pagefault.s $O/lat_pipe.s $O/lat_proc.s $O/lat_rpc.s	\
 	$O/lat_select.s $O/lat_sig.s $O/lat_syscall.s $O/lat_tcp.s	\
 	$O/lat_udp.s $O/lat_unix.s $O/lat_unix_connect.s $O/lat_sem.s	\
@@ -119,7 +119,7 @@ LIBOBJS= $O/lib_tcp.o $O/lib_udp.o $O/lib_unix.o $O/lib_timing.o 	\
 # together with the original suite via "all ub"); they need the ubs-mem SDK
 UB_EXES = $O/bw_mem_ub $O/bw_mem_ub_64B $O/lat_mem_rd_ub $O/lat_mem_wr_ub \
 	$O/lat_mem_wr_ub_shm $O/lat_mem_wr_ub_shm_64B $O/traverse_lat_rd_ub_64B \
-	$O/ub_mem_demo $O/ub_shm_region_ctl
+	$O/ub_mem_demo $O/ub_gpu_hold $O/ub_shm_region_ctl
 
 lmbench: $(UTILS)
 	@env CFLAGS=-O LDLIBS="-lm -ltirpc" MAKE="$(MAKE)" MAKEFLAGS="$(MAKEFLAGS)" CC="$(CC)" OS="$(OS)" ../scripts/build all
@@ -400,6 +400,10 @@ $O/lat_mem_wr_ub_shm_64B:  lat_mem_wr_ub_shm_64B.c timing.h stats.h bench.h lib_
 $O/ub_mem_demo.s:ub_mem_demo.c timing.h stats.h bench.h
 $O/ub_mem_demo:  ub_mem_demo.c timing.h stats.h bench.h lib_mem_ub.h $O/lmbench.a $O/lib_mem_ub.o
 	$(COMPILE) -o $O/ub_mem_demo ub_mem_demo.c $O/lib_mem_ub.o $O/lmbench.a $(LDLIBS)
+
+$O/ub_gpu_hold.s:ub_gpu_hold.c timing.h stats.h bench.h
+$O/ub_gpu_hold:  ub_gpu_hold.c timing.h stats.h bench.h lib_mem_ub.h $O/lmbench.a $O/lib_mem_ub.o
+	$(COMPILE) -o $O/ub_gpu_hold ub_gpu_hold.c $O/lib_mem_ub.o $O/lmbench.a $(LDLIBS) -ldl
 
 $O/ub_shm_region_ctl.s:ub_shm_region_ctl.c timing.h stats.h bench.h lib_mem_ub.h
 $O/ub_shm_region_ctl: ub_shm_region_ctl.c timing.h stats.h bench.h lib_mem_ub.h $O/lmbench.a $O/lib_mem_ub.o

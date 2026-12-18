@@ -18,6 +18,7 @@
 | 读时延—内存块遍历 | `traverse_lat_rd_ub_64B` | 遍历读时间 | 借用/共享 | 64B |
 | 写时延—pingpong | `lat_mem_wr_ub_shm_64B` | 写时延（RTT） | 共享 | 64B |
 | 共享内存有效性测试 | `ub_mem_demo` | 数据校验 | 共享 | - |
+| GPU 保活探测 | `ub_gpu_hold` | A100 访问返回信息 | 借用/共享 | 映射整段 |
 
 # 二、环境依赖
 
@@ -174,9 +175,30 @@ chmod +x scripts/setup-vscode-intellisense.sh
   ```
   > server 端和 client 端的 `-H` 参数和访存范围应保持一致，server 若不指定 `-d` 则默认写入 `0x55AA`，client 无需 `-d` 参数
 
+### 7、GPU 保活探测（ub_gpu_hold）
+
+借用或共享远端内存，按 `-m` 映射成 cacheable（CC）或 non-cacheable（NC），**默认不 unmap / deallocate / lease_free**。然后 `dlopen libcuda.so.1`，用本机 NVIDIA GPU（A100）对这块 host VA 做 `cuMemHostRegister` + `cuMemcpyHtoD`，把驱动返回码原样打出来。
+
+NC / import-NC 的 VA 通常落在 48-bit 用户地址的高半区（bit 47 置位，`>= 2^47`）。A100 对 host 地址只有 47 bit，这块地址会落在窗口外，register/copy 预期失败。CC 映射一般在低半区，GPU 访问可能成功。编译不依赖 CUDA toolkit，运行节点需要 NVIDIA 驱动。
+
+- **命令**
+  ```shell
+  ub_gpu_hold [-s] [-m <flag>] [-T <node/slot>] [-H <hostname>] [-k <socket>] [-u <numa>] [-p <port>] [-G <gpu>] [-B <bytes>] [-x] [-r] [-v] <size>
+  ```
+- **示例**
+  ```shell
+  # 共享 import-NC（-m 8）：预期 VA bit47=1，A100 报错
+  ub_gpu_hold -s -m 8 -H node1 4M
+  # 共享 CC（-m 0）：预期 VA 在 47-bit 窗口内
+  ub_gpu_hold -s -m 0 -H node1 4M
+  # 借用 CC（lease 只支持 cacheable：0/32/64）
+  ub_gpu_hold -m 0 4M
+  ```
+  `-G` 选 GPU 下标，默认 0。`-B` 是 GPU 拷贝长度，默认 4096。默认探测完后阻塞（Enter / Ctrl-C 才退出），期间不释放映射；`-x` 探测完直接退出但仍不显式释放；`-r` 才 unmap/deallocate。看日志里的 `cuMemHostRegister` / `cuMemcpyHtoD` 返回名和数字即可。
+
 ## 工具
 
-### 7、共享域管理工具（ub_shm_region_ctl）
+### 8、共享域管理工具（ub_shm_region_ctl）
 
 共享内存测试推荐通过 `-H <hostname>` 指定内存提供方，此时**无需任何前提准备**。***仅当通过 `-T <x>` 指定共享内存提供方时，才需预先创建好名为 `affinity_{x}` 的共享域***（`{x}` 即 UB_lmbench 工具的 `-T` 参数值）。`-T` 模式依赖共享域定位提供方节点，而 `-H` 模式直接通过 hostname 定位，因此不依赖共享域。
 
@@ -224,6 +246,15 @@ chmod +x scripts/setup-vscode-intellisense.sh
 | `-g` | 指定指针追逐单次访问内存的大小，单位为字节。默认为 8（64 位系统中一个指针的大小），支持 8、16、32、64、128、256 |
 | `-J` | 在指针追逐中跳过前面不同大小内存的测试，直接测试指定大小的内存 |
 
+### GPU 保活探测专用参数（`ub_gpu_hold`）
+
+| 参数 | 说明 |
+|------|------|
+| `-G` | CUDA 设备下标，默认 0 |
+| `-B` | GPU 从该映射拷贝的字节数，默认 4096；可写 `4096` 或 `4k` |
+| `-x` | 探测结束后立刻退出；仍不调用 unmap/deallocate（进程退出时内核回收） |
+| `-r` | 退出前显式 unmap/deallocate/lease_free。默认不释放，探测完阻塞等待 Enter / 信号 |
+
 ### 位置参数
 
 | 参数 | 说明 |
@@ -235,6 +266,7 @@ chmod +x scripts/setup-vscode-intellisense.sh
 
 - 借用内存、CC 模式下的共享内存无法使用 LD64B、ST64B 指令，因此会自动使用 ld1、st1 等指令替代
 - `bw_mem_ub`、`bw_mem_ub_64B` 在编译时使用 `-O2` 优化，`traverse_lat_rd_ub_64B` 使用 `-O0` 禁止优化
+- `ub_gpu_hold` 编译只需普通 gcc（`dlopen libcuda.so.1`），不需要 CUDA toolkit；跑的时候本机要有 NVIDIA 驱动和 GPU。NC 映射预期在 `>= 2^47` 的高地址，A100 47-bit 寻址会失败，这是要看的结果而不是程序 bug
 
 # 五、测试原理
 
